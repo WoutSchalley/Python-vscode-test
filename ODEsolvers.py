@@ -13,9 +13,25 @@ def forward_euler(timerange,ode,initial_condition):
 
     for i in range(1,len(timerange)):
         prev_sol = solutionvalues[i-1]
-        new_sol = prev_sol + timestep*ode(timerange[0] + i*timestep,prev_sol)
+        new_sol = prev_sol + timestep*ode(timerange[i-1],prev_sol)
         solutionvalues.append(new_sol)
     return solutionvalues
+
+#now to solve systems of ODE's
+#  (y'_1(t),...,y'_n(t)) = (f_1(t,y_1,...,y_n), ... f_n(t,y_1,...,y_n))
+#innput initial condition as vector, ode is also a vector (?)
+
+#output: 2d array where row is timestep, column is y1,y2,y3,...
+def forward_euler_systems(timerange,ode,initial_condition):
+    timestep = timerange[1] - timerange[0] #uniform grid for now
+    #initialize the solutionmatrix, put initial condition as first row
+    solutionmatrix = np.zeros((len(timerange), len(initial_condition)))
+    solutionmatrix[0,:] = initial_condition
+    for i in range(1,len(timerange)):
+        prev_solvec = solutionmatrix[i-1,:]
+        new_solvec = prev_solvec + timestep * ode(timerange[i-1], prev_solvec)
+        solutionmatrix[i,:] = new_solvec
+    return solutionmatrix
 
 def backward_euler(timerange,ode,initial_condition):
     solutionvalues = [initial_condition]

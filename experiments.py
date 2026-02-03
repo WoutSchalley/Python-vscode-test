@@ -38,3 +38,41 @@ implicit_eulersol = ODEsolvers.backward_euler(tvals,f,0)
 plt.plot(tvals,implicit_eulersol)
 plt.plot(tvals,exact_sol(tvals))
 plt.show()
+
+######test our forward euler system solver
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# System
+def f_system(t, y):
+    y1, y2 = y
+    dy1 = -y1
+    dy2 = -2*y2
+    return np.array([dy1, dy2])
+
+
+tvals = np.arange(0, 2.1, 0.1)
+
+# initial condition
+y0 = np.array([1.0, 2.0])
+
+
+sol = forward_euler_systems(tvals, f_system, y0)
+
+# Exact solution
+exact = np.array([np.exp(-tvals), 2*np.exp(-2*tvals)]).T  # shape (len(tvals), 2)
+
+# Print first few for sanity
+for i, t in enumerate(tvals[:5]):
+    print(f"t={t:.1f}, FE={sol[i]}, Exact={exact[i]}")
+
+# Plot
+plt.plot(tvals, sol[:,0], 'o-', label='FE y1')
+plt.plot(tvals, sol[:,1], 'o-', label='FE y2')
+plt.plot(tvals, exact[:,0], '-', label='Exact y1')
+plt.plot(tvals, exact[:,1], '-', label='Exact y2')
+plt.xlabel('t')
+plt.ylabel('y')
+plt.legend()
+plt.show()
