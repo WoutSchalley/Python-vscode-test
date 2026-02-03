@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import fsolve
 
-#currently only scalar ODE's, no systems just yet
+
 
 
 def forward_euler(timerange,ode,initial_condition):
@@ -33,6 +33,7 @@ def forward_euler_systems(timerange,ode,initial_condition):
         solutionmatrix[i,:] = new_solvec
     return solutionmatrix
 
+#implicit method: use for stiff systems, this one is not symplectic
 def backward_euler(timerange,ode,initial_condition):
     solutionvalues = [initial_condition]
     timestep = timerange[1]-timerange[0]
@@ -44,21 +45,30 @@ def backward_euler(timerange,ode,initial_condition):
         solutionvalues.append(y_next)
     return solutionvalues
 
-def global_error(exact_sol,solutions):
-    #must have the same grid!
-    return [float(exact_sol[i] - solutions[i]) for i in range(0,len(solutions))]
-
-def local_error_fe(exact_sol, timerange,ode):
-    #plug in exact sol in num scheme
-    #y(t^k+1)-(y(t^k) + dt*f(y(t^k),t^k))
-    local_error_vector = []
+def backward_euler_systems(timerange,ode,initial_condition):
     timestep = timerange[1]-timerange[0]
-    for t in range(1,len(timerange)):
-        e = exact_sol(timerange[t])-(exact_sol(timerange[t-1] + timestep* ode(timerange[t-1],exact_sol(timerange[t-1]))))
-        local_error_vector.append(e)                   
-    return local_error_vector
-
-
+    solutionmatrix = np.zeros((len(timerange), len(initial_condition)))
+    solutionmatrix[0,:] = initial_condition
+    for i in range(1,len(timerange)):
+        prev_solvec = solutionmatrix[i-1,:]
+        t_next = timerange[i]
+        y_next = fsolve(lambda z: z - prev_solvec - timestep * ode(t_next, z),prev_solvec)
+        solutionmatrix[i,:] = y_next
+    return solutionmatrix
+#trap rule also A stable, and works well for hamiltonian systems
+#  (nuance? only for skew_symm systems maybe (like harm oscillator)? -> do more research)
+def trapezoidal_rule_systems(timerange,ode,initial_condition):
+    #y(k) = y(k-1) + dt/2 * (f(y(k)) + f(y(k-1)))
+    timestep = timerange[1] - timerange[0]
+    solutionmatrix = np.zeros((len(timerange),len(initial_condition)))
+    solutionmatrix[0,:] = initial_condition
+    for i in range(1,len(timerange)):
+        prev_solvec = solutionmatrix[i-1,:]
+        t_prev = timerange[i-1]
+        t_next = timerange[i]
+        y_next = fsolve(lambda z: z-prev_solvec-timestep/2 * (ode(t_next,z)+ode(t_prev,prev_solvec)),prev_solvec)
+        solutionmatrix[i,:] = y_next
+    return solutionmatrix
 
 #implement a general RK function
 #inputs should be butcher tableau, initial condition, the ode, timerange
@@ -99,3 +109,16 @@ def general_explicit_RK(A,b,c,initial_condition,timerange,ode):
 
     return solution_vector
 
+def global_error(exact_sol,solutions):
+    #must have the same grid!
+    return [float(exact_sol[i] - solutions[i]) for i in range(0,len(solutions))]
+
+def local_error_fe(exact_sol, timerange,ode):
+    #plug in exact sol in num scheme
+    #y(t^k+1)-(y(t^k) + dt*f(y(t^k),t^k))
+    local_error_vector = []
+    timestep = timerange[1]-timerange[0]
+    for t in range(1,len(timerange)):
+        e = exact_sol(timerange[t])-(exact_sol(timerange[t-1] + timestep* ode(timerange[t-1],exact_sol(timerange[t-1]))))
+        local_error_vector.append(e)                   
+    return local_error_vector

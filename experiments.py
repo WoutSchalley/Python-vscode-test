@@ -1,6 +1,8 @@
 import ODEsolvers
 import numpy as np
 import matplotlib.pyplot as plt
+from ODEsolvers import forward_euler_systems
+
 
 def f(t,y):
     return -0.5*(y-1)
@@ -35,14 +37,11 @@ RK_sol = ODEsolvers.general_explicit_RK(A,b,c,0,tvals,f)
 
 #let's try implicit euler now
 implicit_eulersol = ODEsolvers.backward_euler(tvals,f,0)
-plt.plot(tvals,implicit_eulersol)
-plt.plot(tvals,exact_sol(tvals))
-plt.show()
+#plt.plot(tvals,implicit_eulersol)
+#plt.plot(tvals,exact_sol(tvals))
+#plt.show()
 
 ######test our forward euler system solver
-
-import numpy as np
-import matplotlib.pyplot as plt
 
 # System
 def f_system(t, y):
@@ -59,20 +58,46 @@ y0 = np.array([1.0, 2.0])
 
 
 sol = forward_euler_systems(tvals, f_system, y0)
-
+sol_backward = ODEsolvers.backward_euler_systems(tvals,f_system,y0)
+sol_trap = ODEsolvers.trapezoidal_rule_systems(tvals,f_system,y0)
 # Exact solution
 exact = np.array([np.exp(-tvals), 2*np.exp(-2*tvals)]).T  # shape (len(tvals), 2)
 
-# Print first few for sanity
-for i, t in enumerate(tvals[:5]):
-    print(f"t={t:.1f}, FE={sol[i]}, Exact={exact[i]}")
+# Plot all three methods in one window
+fig, axes = plt.subplots(3, 1, figsize=(10, 10))
 
-# Plot
-plt.plot(tvals, sol[:,0], 'o-', label='FE y1')
-plt.plot(tvals, sol[:,1], 'o-', label='FE y2')
-plt.plot(tvals, exact[:,0], '-', label='Exact y1')
-plt.plot(tvals, exact[:,1], '-', label='Exact y2')
-plt.xlabel('t')
-plt.ylabel('y')
-plt.legend()
+# Forward Euler
+axes[0].plot(tvals, sol[:,0], 'o-', label='FE y1')
+axes[0].plot(tvals, sol[:,1], 'o-', label='FE y2')
+axes[0].plot(tvals, exact[:,0], '-', label='Exact y1')
+axes[0].plot(tvals, exact[:,1], '-', label='Exact y2')
+axes[0].set_xlabel('t')
+axes[0].set_ylabel('y')
+axes[0].set_title('Forward Euler')
+axes[0].legend()
+axes[0].grid()
+
+# Backward Euler
+axes[1].plot(tvals, sol_backward[:,0], 'o-', label='BE y1')
+axes[1].plot(tvals, sol_backward[:,1], 'o-', label='BE y2')
+axes[1].plot(tvals, exact[:,0], '-', label='Exact y1')
+axes[1].plot(tvals, exact[:,1], '-', label='Exact y2')
+axes[1].set_xlabel('t')
+axes[1].set_ylabel('y')
+axes[1].set_title('Backward Euler')
+axes[1].legend()
+axes[1].grid()
+
+# Trapezoidal
+axes[2].plot(tvals, sol_trap[:,0], 'o-', label='trap y1')
+axes[2].plot(tvals, sol_trap[:,1], 'o-', label='trap y2')
+axes[2].plot(tvals, exact[:,0], '-', label='Exact y1')
+axes[2].plot(tvals, exact[:,1], '-', label='Exact y2')
+axes[2].set_xlabel('t')
+axes[2].set_ylabel('y')
+axes[2].set_title('Trapezoidal Rule')
+axes[2].legend()
+axes[2].grid()
+
+plt.tight_layout()
 plt.show()
