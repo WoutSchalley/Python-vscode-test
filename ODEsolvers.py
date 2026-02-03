@@ -3,9 +3,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.optimize import fsolve
 
-
-
-
 def forward_euler(timerange,ode,initial_condition):
     #plug in a list of times in which to solve the ode
     solutionvalues = [initial_condition]
